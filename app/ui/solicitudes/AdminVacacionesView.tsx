@@ -138,17 +138,21 @@ export default function AdminVacacionesView({ puedeGestionar = false }: { puedeG
   const updateStatus = async (id: number, status: 'aprobada' | 'rechazada') => {
     setSuccessMessage('');
     setErrorMessage('');
-    setActionId(id);
 
     const motivo = status === 'rechazada'
-      ? window.prompt('Motivo de rechazo opcional')?.trim() ?? ''
+      ? window.prompt('Motivo de rechazo opcional')
       : '';
+
+    // Cerrar el prompt con "Cancelar" no rechaza la solicitud
+    if (motivo === null) return;
+
+    setActionId(id);
 
     try {
       const response = await fetch(`/api/admin/vacaciones/solicitudes/${id}/${status === 'aprobada' ? 'aprobar' : 'rechazar'}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: status === 'rechazada' ? JSON.stringify({ motivo_rechazo: motivo }) : undefined,
+        body: status === 'rechazada' ? JSON.stringify({ motivo_rechazo: motivo.trim() }) : undefined,
       });
 
       if (!response.ok) {

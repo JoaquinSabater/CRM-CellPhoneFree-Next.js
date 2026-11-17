@@ -317,7 +317,7 @@ export default function GestionVacaciones({ onChange }: { onChange: () => void }
               <select
                 value={anio}
                 onChange={(event) => setAnio(Number(event.target.value))}
-                className="block w-full rounded-md border-slate-300 text-sm shadow-sm focus:border-orange-500 focus:ring-orange-500"
+                className="block w-full rounded-md border-slate-300 pr-10 text-sm shadow-sm focus:border-orange-500 focus:ring-orange-500 sm:w-28"
               >
                 {yearOptions.map((year) => (
                   <option key={year} value={year}>{year}</option>
@@ -365,6 +365,8 @@ export default function GestionVacaciones({ onChange }: { onChange: () => void }
                   : null;
                 const isDirty = draft.dias_totales !== String(usuario.dias_totales)
                   || draft.dias_usados !== String(usuario.dias_usados);
+                // Saldos cargados a mano con restantes que no cierran: se muestran tal cual y se pueden corregir
+                const isInconsistent = usuario.tiene_saldo && !isDirty && restantes !== usuario.dias_restantes;
                 const isSaving = savingId === usuario.usuario_id;
 
                 return (
@@ -393,16 +395,21 @@ export default function GestionVacaciones({ onChange }: { onChange: () => void }
                     ))}
                     <td className="px-4 py-4 font-semibold text-slate-700">{usuario.dias_pendientes}</td>
                     <td className={clsx('px-4 py-4 font-semibold', restantes !== null && restantes < 0 ? 'text-rose-600' : 'text-slate-950')}>
-                      {restantes ?? '-'}
+                      {isInconsistent ? (
+                        <>
+                          {usuario.dias_restantes}
+                          <span className="block text-xs font-medium text-amber-600">No cierra: deberian ser {restantes}</span>
+                        </>
+                      ) : restantes ?? '-'}
                     </td>
                     <td className="px-6 py-4">
                       <button
                         type="button"
-                        disabled={isSaving || (usuario.tiene_saldo && !isDirty) || restantes === null || restantes < 0}
+                        disabled={isSaving || (usuario.tiene_saldo && !isDirty && !isInconsistent) || restantes === null || restantes < 0}
                         onClick={() => saveSaldo(usuario)}
                         className="inline-flex items-center rounded-md bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-300"
                       >
-                        {isSaving ? 'Guardando...' : usuario.tiene_saldo ? 'Guardar' : 'Crear saldo'}
+                        {isSaving ? 'Guardando...' : !usuario.tiene_saldo ? 'Crear saldo' : isInconsistent ? 'Corregir' : 'Guardar'}
                       </button>
                     </td>
                   </tr>

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/app/lib/auth';
 import { db } from '@/app/lib/mysql';
-import { getUsuarioIdSesion } from '@/app/lib/roles';
+import { getAprobadorVacaciones, getUsuarioIdSesion } from '@/app/lib/roles';
 import {
   countVacationDays,
   getVacationYear,
@@ -92,9 +92,22 @@ export async function POST(request: NextRequest) {
       [requestedDays, requestedDays, saldo.id],
     );
 
+    // Quién la aprueba, para contárselo a la persona en la confirmación
+    const [usuarioRows]: any = await connection.query('SELECT rol FROM usuarios WHERE id = ? LIMIT 1', [userId]);
+    const aprobadorId = getAprobadorVacaciones(userId, usuarioRows[0]?.rol);
+    const [aprobadorRows]: any = await connection.query('SELECT username FROM usuarios WHERE id = ? LIMIT 1', [aprobadorId]);
+    const aprobador: string | null = aprobadorRows[0]?.username ?? null;
+
     await connection.commit();
 
-    return NextResponse.json({ message: 'Solicitud creada correctamente.' }, { status: 201 });
+    return NextResponse.json(
+      {
+        message: 'Solicitud creada correctamente.',
+        solicitud: { fecha_desde: fechaDesde, fecha_hasta: fechaHasta, cantidad_dias: requestedDays },
+        aprobador,
+      },
+      { status: 201 },
+    );
   } catch (error) {
     await connection.rollback();
     console.error('[vacaciones/solicitudes] Error:', error);

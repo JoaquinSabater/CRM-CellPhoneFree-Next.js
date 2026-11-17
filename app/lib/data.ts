@@ -530,6 +530,19 @@ export async function getVendedorById(id: number | string): Promise<(vendedor & 
 }
 
 
+export async function getUsernameById(id: number | string): Promise<string | null> {
+  try {
+    const [rows] = await db.query<RowDataPacket[]>(
+      'SELECT username FROM usuarios WHERE id = ? LIMIT 1',
+      [id],
+    );
+    return rows[0]?.username ?? null;
+  } catch (error) {
+    console.error('[getUsernameById] Error:', error);
+    return null;
+  }
+}
+
 export async function getCaptadorById(id: number) {
 
   const sql = `

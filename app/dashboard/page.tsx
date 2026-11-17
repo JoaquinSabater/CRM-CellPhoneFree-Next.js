@@ -8,13 +8,19 @@ import VentasMesActualChart from '@/app/ui/dashboard/estadisticas/VentasMesActua
 import ClientesPorCaerEnDesgracia from '@/app/ui/dashboard/home/ClientesPorCaerEnDesgracia';
 import PedidosPreliminares from '@/app/ui/dashboard/home/PedidosPreliminares';
 import SolicitudesCuentaCorriente from '@/app/ui/dashboard/home/SolicitudesCuentaCorriente';
-import { esLiderVentas } from '@/app/lib/roles';
+import { redirect } from 'next/navigation';
+import { esLiderVentas, puedeAdministrar, puedeVerComercial } from '@/app/lib/roles';
 
 export default async function Page() {
   const session = await auth();
   const userId = session?.user?.id;
   const rol = session?.user?.rol;
   const vendedorId = session?.user?.vendedor_id;
+
+  // Depósito y las demás áreas no tienen Home en el menú: entran directo a sus solicitudes
+  if (session?.user && !puedeVerComercial(rol) && !puedeAdministrar(rol)) {
+    redirect('/dashboard/solicitud');
+  }
 
   return (
     <main className="w-full px-4 py-6">

@@ -30,6 +30,7 @@ export const tipoStyles: Record<TipoPermiso, string> = {
   tramite: 'border-sky-500 bg-sky-50 text-sky-700',
   familiar: 'border-violet-500 bg-violet-50 text-violet-700',
   estudio: 'border-emerald-500 bg-emerald-50 text-emerald-700',
+  home_office: 'border-teal-500 bg-teal-50 text-teal-700',
   otro: 'border-slate-500 bg-slate-50 text-slate-700',
 };
 
@@ -40,6 +41,7 @@ export const tipoBarStyles: Record<TipoPermiso, string> = {
   tramite: 'border-l-sky-500',
   familiar: 'border-l-violet-500',
   estudio: 'border-l-emerald-500',
+  home_office: 'border-l-teal-500',
   otro: 'border-l-slate-500',
 };
 
@@ -220,7 +222,7 @@ export default function SolicitudPermisosView() {
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-orange-600">Solicitudes internas</p>
             <h1 className="mt-2 text-3xl font-semibold text-slate-950">Permisos de salida</h1>
             <p className="mt-2 max-w-2xl text-sm text-slate-600">
-              Pedí permiso para salir unas horas o un día puntual. Administración lo aprueba o rechaza.
+              Pedí permiso para salir unas horas, faltar un día puntual o trabajar desde tu casa. Administración lo aprueba o rechaza.
             </p>
           </div>
           <button

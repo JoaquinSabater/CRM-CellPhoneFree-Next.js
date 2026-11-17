@@ -5,12 +5,14 @@ import type { RowDataPacket } from 'mysql2';
 
 export type PermisoStatus = 'pendiente' | 'aprobada' | 'rechazada' | 'cancelada';
 
+// Cada clave tiene que existir en el ENUM `tipo` de usuario_solicitud_permisos
 export const TIPOS_PERMISO = {
   personal: 'Personal',
   medico: 'Médico',
   tramite: 'Trámite',
   familiar: 'Familiar',
   estudio: 'Estudio',
+  home_office: 'Home office',
   otro: 'Otro',
 } as const;
 

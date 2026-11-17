@@ -1,6 +1,6 @@
 'use client';
 
-import { type FormEvent, useEffect, useMemo, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import clsx from 'clsx';
 import {
   CalendarDaysIcon,
@@ -18,6 +18,13 @@ type VacationBalance = {
   dias_usados: number;
   dias_pendientes: number;
   dias_restantes: number;
+};
+
+type Confirmation = {
+  fecha_desde: string;
+  fecha_hasta: string;
+  cantidad_dias: number;
+  aprobador: string | null;
 };
 
 type VacationRequest = {
@@ -68,6 +75,80 @@ function formatDate(value: string) {
   }).format(new Date(`${value.slice(0, 10)}T00:00:00`));
 }
 
+function formatLongDate(value: string) {
+  const text = new Intl.DateTimeFormat('es-AR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(new Date(`${value.slice(0, 10)}T00:00:00`));
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function ConfirmacionPedido({ confirmation, onClose }: { confirmation: Confirmation; onClose: () => void }) {
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirmacion-titulo"
+        onClick={(event) => event.stopPropagation()}
+        className="w-full max-w-md overflow-hidden rounded-2xl bg-white text-center shadow-2xl"
+      >
+        <div className="bg-gradient-to-b from-emerald-50 to-white px-6 pb-2 pt-8">
+          <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100 ring-8 ring-emerald-50">
+            <CheckCircleIcon className="h-12 w-12 text-emerald-600" />
+          </span>
+          <h2 id="confirmacion-titulo" className="mt-5 text-2xl font-semibold text-slate-950">
+            ¡Pedido enviado! 🌴
+          </h2>
+          <p className="mt-2 text-sm text-slate-600">Tus vacaciones ya están en camino.</p>
+        </div>
+
+        <div className="px-6 pb-6 pt-4">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-left">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Tus fechas</p>
+              <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-0.5 text-xs font-semibold text-amber-700">
+                Pendiente
+              </span>
+            </div>
+            <p className="mt-2 font-semibold text-slate-950">{formatLongDate(confirmation.fecha_desde)}</p>
+            <p className="text-sm text-slate-500">hasta el</p>
+            <p className="font-semibold text-slate-950">{formatLongDate(confirmation.fecha_hasta)}</p>
+            <p className="mt-3 text-sm font-semibold text-orange-700">
+              {confirmation.cantidad_dias} {confirmation.cantidad_dias === 1 ? 'día' : 'días'}
+            </p>
+          </div>
+
+          <p className="mt-4 text-sm text-slate-600">
+            {confirmation.aprobador ? (
+              <>Se lo enviamos a <span className="font-semibold capitalize text-slate-900">{confirmation.aprobador}</span> para que lo apruebe.</>
+            ) : (
+              <>Se lo enviamos a tu líder para que lo apruebe.</>
+            )}{' '}
+            Mientras tanto, esos días quedan reservados en tu saldo.
+          </p>
+
+          <button
+            type="button"
+            autoFocus
+            onClick={onClose}
+            className="mt-6 w-full rounded-md bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-700"
+          >
+            ¡Genial!
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 async function readApiError(response: Response) {
   try {
     const data = await response.json();
@@ -88,6 +169,7 @@ export default function SolicitudVacacionesView() {
   const [comment, setComment] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
 
   const requestedDays = countDays(from, to);
   const hasEnoughDays = requestedDays > 0 && requestedDays <= balance.dias_restantes;
@@ -116,6 +198,8 @@ export default function SolicitudVacacionesView() {
   useEffect(() => {
     void loadVacationData();
   }, []);
+
+  const closeConfirmation = useCallback(() => setConfirmation(null), []);
 
   const resetForm = () => {
     setFrom('');
@@ -156,9 +240,15 @@ export default function SolicitudVacacionesView() {
         throw new Error(await readApiError(response));
       }
 
+      const data = await response.json().catch(() => ({}));
+      setConfirmation({
+        fecha_desde: data.solicitud?.fecha_desde ?? from,
+        fecha_hasta: data.solicitud?.fecha_hasta ?? to,
+        cantidad_dias: data.solicitud?.cantidad_dias ?? requestedDays,
+        aprobador: data.aprobador ?? null,
+      });
       resetForm();
       setIsFormOpen(false);
-      setSuccessMessage('Solicitud creada correctamente.');
       await loadVacationData();
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'No se pudo crear la solicitud.');
@@ -176,6 +266,7 @@ export default function SolicitudVacacionesView() {
 
   return (
     <main className="min-h-full bg-slate-50 px-4 py-6 text-slate-950">
+      {confirmation && <ConfirmacionPedido confirmation={confirmation} onClose={closeConfirmation} />}
       <div className="mx-auto max-w-7xl space-y-6">
         <header className="flex flex-col gap-4 border-b border-slate-200 pb-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
