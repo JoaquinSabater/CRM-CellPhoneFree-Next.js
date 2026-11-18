@@ -8,6 +8,7 @@ import {
   MagnifyingGlassIcon,
   PlusIcon,
 } from '@heroicons/react/24/outline';
+import { getPeriodoActual, getPeriodoVacaciones } from '@/app/lib/periodo-vacaciones';
 
 type SaldoUsuario = {
   usuario_id: number;
@@ -25,7 +26,7 @@ type Draft = {
   dias_usados: string;
 };
 
-const currentYear = new Date().getFullYear();
+const currentYear = getPeriodoActual();
 const yearOptions = [currentYear - 1, currentYear, currentYear + 1];
 
 function countDays(from: string, to: string) {
@@ -211,7 +212,7 @@ export default function GestionVacaciones({ onChange }: { onChange: () => void }
           <div>
             <h2 className="text-xl font-semibold text-slate-950">Cargar vacaciones a mano</h2>
             <p className="mt-1 text-sm text-slate-500">
-              Quedan aprobadas al instante y se descuentan del saldo del año de la fecha desde.
+              Quedan aprobadas al instante. Se descuentan del saldo del año en que empiezan; si empiezan entre enero y abril, del saldo del año anterior.
             </p>
           </div>
         </div>
@@ -270,7 +271,7 @@ export default function GestionVacaciones({ onChange }: { onChange: () => void }
           </label>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:col-span-4">
             <p className="text-sm text-slate-500">
-              {selectedUser && from && Number(from.slice(0, 4)) === anio
+              {selectedUser && from && getPeriodoVacaciones(from) === anio
                 ? `${selectedUser.username} tiene ${selectedUser.dias_restantes} dias restantes en ${anio}.`
                 : ''}
             </p>

@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/app/lib/auth';
 import { db } from '@/app/lib/mysql';
 import { getUsuarioIdSesion, puedeAdministrar } from '@/app/lib/roles';
+import { getPeriodoVacaciones } from '@/app/lib/periodo-vacaciones';
 import {
   SALDO_DEL_ANIO_SQL,
   countVacationDays,
-  getVacationYear,
   isValidDateString,
   jsonError,
   type VacationBalance,
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
   const comentario = typeof body.comentario === 'string' && body.comentario.trim()
     ? body.comentario.trim()
     : 'Cargada por administracion.';
-  const anio = getVacationYear(fechaDesde);
+  const anio = getPeriodoVacaciones(fechaDesde);
   const connection = await db.getConnection();
 
   try {

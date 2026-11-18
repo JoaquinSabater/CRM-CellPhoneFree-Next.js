@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@/app/lib/auth';
 import { db } from '@/app/lib/mysql';
 import { getAprobadorVacaciones, getUsuarioIdSesion } from '@/app/lib/roles';
+import { getPeriodoVacaciones } from '@/app/lib/periodo-vacaciones';
 import { jsonError, type VacationBalance, type VacationRequest } from '@/app/lib/vacaciones';
 
 export async function PATCH(
@@ -28,7 +29,7 @@ export async function PATCH(
     await connection.beginTransaction();
 
     const [requestRows] = await connection.query<VacationRequest[]>(
-      `SELECT s.id, s.usuario_id, s.cantidad_dias, s.estado, YEAR(s.fecha_desde) AS anio, u.rol
+      `SELECT s.id, s.usuario_id, s.cantidad_dias, s.estado, DATE_FORMAT(s.fecha_desde, '%Y-%m-%d') AS fecha_desde, u.rol
        FROM usuario_solicitud_vacaciones s
        INNER JOIN usuarios u ON u.id = s.usuario_id
        WHERE s.id = ?
@@ -37,7 +38,7 @@ export async function PATCH(
       [solicitudId],
     );
 
-    const solicitud = requestRows[0] as VacationRequest & { anio: number } | undefined;
+    const solicitud = requestRows[0];
 
     if (!solicitud) {
       await connection.rollback();
@@ -61,7 +62,7 @@ export async function PATCH(
        ORDER BY id
        LIMIT 1
        FOR UPDATE`,
-      [solicitud.usuario_id, solicitud.anio],
+      [solicitud.usuario_id, getPeriodoVacaciones(solicitud.fecha_desde)],
     );
 
     const saldo = saldoRows[0];

@@ -10,6 +10,7 @@ import {
   PlusIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
+import { getPeriodoActual, getPeriodoVacaciones } from '@/app/lib/periodo-vacaciones';
 
 type VacationStatus = 'pendiente' | 'aprobada' | 'rechazada' | 'cancelada';
 
@@ -170,9 +171,13 @@ export default function SolicitudVacacionesView() {
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const [periodo, setPeriodo] = useState(getPeriodoActual());
 
   const requestedDays = countDays(from, to);
-  const hasEnoughDays = requestedDays > 0 && requestedDays <= balance.dias_restantes;
+  const requestPeriod = from ? getPeriodoVacaciones(from) : periodo;
+  // Si el pedido cae en otro período, el saldo de pantalla no aplica: lo controla el servidor
+  const exceedsBalance = requestPeriod === periodo && requestedDays > balance.dias_restantes;
+  const hasEnoughDays = requestedDays > 0 && !exceedsBalance;
 
   const loadVacationData = async () => {
     setIsLoading(true);
@@ -187,6 +192,7 @@ export default function SolicitudVacacionesView() {
 
       const data = await response.json();
       setBalance(data.saldo ?? emptyBalance);
+      if (data.periodo) setPeriodo(data.periodo);
       setRequests(Array.isArray(data.solicitudes) ? data.solicitudes : []);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'No se pudieron cargar las vacaciones.');
@@ -217,8 +223,8 @@ export default function SolicitudVacacionesView() {
       return;
     }
 
-    if (requestedDays > balance.dias_restantes) {
-      setErrorMessage('No tenes dias suficientes disponibles.');
+    if (exceedsBalance) {
+      setErrorMessage(`No tenés días suficientes en tu saldo ${periodo}: te quedan ${balance.dias_restantes}.`);
       return;
     }
 
@@ -273,7 +279,7 @@ export default function SolicitudVacacionesView() {
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-orange-600">Solicitudes internas</p>
             <h1 className="mt-2 text-3xl font-semibold text-slate-950">Vacaciones</h1>
             <p className="mt-2 max-w-2xl text-sm text-slate-600">
-              Consulta tu saldo y carga una solicitud de vacaciones.
+              Consulta tu saldo {periodo} y carga una solicitud de vacaciones.
             </p>
           </div>
           <button
@@ -298,7 +304,7 @@ export default function SolicitudVacacionesView() {
           </div>
         )}
 
-        {errorMessage && (
+        {errorMessage && !isFormOpen && (
           <div className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
             {errorMessage}
           </div>
@@ -368,9 +374,12 @@ export default function SolicitudVacacionesView() {
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Cantidad</p>
                 <p className="mt-2 text-2xl font-semibold text-slate-950">{requestedDays}</p>
-                <p className={clsx('text-sm', requestedDays > balance.dias_restantes ? 'text-rose-600' : 'text-slate-500')}>
+                <p className={clsx('text-sm', exceedsBalance ? 'text-rose-600' : 'text-slate-500')}>
                   dias
                 </p>
+                {from && (
+                  <p className="mt-2 text-xs font-medium text-slate-500">Se descuentan de tu saldo {requestPeriod}</p>
+                )}
               </div>
               <label className="block lg:col-span-3">
                 <span className="text-sm font-medium text-slate-700">Motivo o comentario opcional</span>
@@ -382,6 +391,11 @@ export default function SolicitudVacacionesView() {
                   placeholder="Agrega un comentario para quien revise la solicitud."
                 />
               </label>
+              {errorMessage && (
+                <div className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 lg:col-span-3">
+                  {errorMessage}
+                </div>
+              )}
               <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end lg:col-span-3">
                 <button
                   type="button"

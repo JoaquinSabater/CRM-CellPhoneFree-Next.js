@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/app/lib/auth';
 import { db } from '@/app/lib/mysql';
 import { getAprobadorVacaciones, getUsuarioIdSesion } from '@/app/lib/roles';
+import { getPeriodoVacaciones } from '@/app/lib/periodo-vacaciones';
 import {
   countVacationDays,
-  getVacationYear,
   isValidDateString,
   jsonError,
   type VacationBalance,
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
   }
 
   const comentario = typeof body.comentario === 'string' ? body.comentario.trim() : '';
-  const anio = getVacationYear(fechaDesde);
+  const anio = getPeriodoVacaciones(fechaDesde);
   const connection = await db.getConnection();
 
   try {
@@ -69,12 +69,12 @@ export async function POST(request: NextRequest) {
 
     if (!saldo) {
       await connection.rollback();
-      return jsonError('No hay saldo de vacaciones cargado para este anio.', 404);
+      return jsonError(`Todavía no está cargado tu saldo de vacaciones ${anio}. Consultá con administración.`, 404);
     }
 
     if (saldo.dias_restantes < requestedDays) {
       await connection.rollback();
-      return jsonError('No tenes dias suficientes disponibles.', 400);
+      return jsonError(`No tenés días suficientes en tu saldo ${anio}: te quedan ${saldo.dias_restantes}.`, 400);
     }
 
     await connection.query(

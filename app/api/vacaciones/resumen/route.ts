@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@/app/lib/auth';
 import { db } from '@/app/lib/mysql';
 import { getUsuarioIdSesion } from '@/app/lib/roles';
+import { getPeriodoActual } from '@/app/lib/periodo-vacaciones';
 import {
   mapBalance,
   mapRequest,
@@ -18,7 +19,7 @@ export async function GET() {
   }
 
   try {
-    const currentYear = new Date().getFullYear();
+    const currentYear = getPeriodoActual();
     const [saldoRows] = await db.query<VacationBalance[]>(
       `SELECT id, usuario_id, anio, dias_totales, dias_usados, dias_pendientes, dias_restantes
        FROM usuario_vacaciones_saldo
@@ -41,6 +42,7 @@ export async function GET() {
     );
 
     return NextResponse.json({
+      periodo: currentYear,
       saldo: mapBalance(saldoRows[0]),
       solicitudes: solicitudRows.map(mapRequest),
     });

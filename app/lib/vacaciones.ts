@@ -76,10 +76,6 @@ export function countVacationDays(fechaDesde: string, fechaHasta: string) {
   return Math.floor((end.getTime() - start.getTime()) / 86400000) + 1;
 }
 
-export function getVacationYear(fechaDesde: string) {
-  return Number(fechaDesde.slice(0, 4));
-}
-
 export function mapBalance(balance?: VacationBalance) {
   return {
     dias_totales: balance?.dias_totales ?? 0,
