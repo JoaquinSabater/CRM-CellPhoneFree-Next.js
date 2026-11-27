@@ -19,7 +19,7 @@ const ERRORES_ENVIO: Record<string, string> = {
   conversation_not_found: 'La conversación ya no existe.',
   conversation_is_in_bot_mode: 'La conversación está en modo bot. Cambiá a modo humano para responder.',
   n8n_webhook_url_missing:
-    'Error del servidor: falta la variable.',
+    'Error del servidor: falta configurar N8N_HUMAN_MESSAGE_WEBHOOK_URL.',
   n8n_rejected: 'WhatsApp no aceptó el mensaje. Intentá de nuevo.',
   n8n_unreachable: 'No se pudo conectar con el servicio de WhatsApp. Intentá de nuevo.',
   n8n_timeout: 'El servicio de WhatsApp tardó demasiado en responder. Revisá el historial antes de reintentar.',

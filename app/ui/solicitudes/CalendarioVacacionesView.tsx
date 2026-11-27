@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
+import { ArrowDownTrayIcon, ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 
 type Persona = { id: number; nombre: string; area: string };
 type Ausencia = {
@@ -151,7 +151,7 @@ export default function CalendarioVacacionesView() {
               Quién está de vacaciones y quién las pidió. Usá las flechas para ver meses anteriores o próximos.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => mesActual && setMes(shiftMonth(mesActual, -1))}
@@ -180,6 +180,19 @@ export default function CalendarioVacacionesView() {
             >
               Hoy
             </button>
+            <a
+              href={`/api/vacaciones/calendario/excel?mes=${mesActual ?? ''}`}
+              download
+              aria-disabled={!mesActual}
+              onClick={(event) => !mesActual && event.preventDefault()}
+              className={clsx(
+                'inline-flex items-center gap-2 rounded-md border border-orange-200 bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-700 transition hover:bg-orange-100',
+                !mesActual && 'pointer-events-none opacity-50',
+              )}
+            >
+              <ArrowDownTrayIcon className="h-5 w-5" />
+              <span className="hidden sm:inline">Descargar&nbsp;</span>Excel
+            </a>
           </div>
         </header>
 
