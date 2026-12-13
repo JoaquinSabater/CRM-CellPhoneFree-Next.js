@@ -123,9 +123,23 @@ export function ChatThread({
       </div>
 
       {conversacion.observaciones && (
-        <p className="border-b border-slate-200 bg-amber-50 px-4 py-2 text-xs text-amber-800">
-          {conversacion.observaciones}
-        </p>
+        modoHumano ? (
+          <details
+            key={conversacion.id}
+            className="border-b border-slate-200 bg-amber-50 px-4 py-2 text-xs text-amber-800"
+          >
+            <summary className="cursor-pointer rounded-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2">
+              Resumen del bot · Puede estar desactualizado
+            </summary>
+            <p className="mt-1 max-h-[25vh] overflow-y-auto whitespace-pre-wrap break-words">
+              {conversacion.observaciones}
+            </p>
+          </details>
+        ) : (
+          <p className="border-b border-slate-200 bg-amber-50 px-4 py-2 text-xs text-amber-800">
+            {conversacion.observaciones}
+          </p>
+        )
       )}
 
       <div ref={listaRef} onScroll={handleScroll} className="flex-1 space-y-3 overflow-y-auto bg-slate-50 p-4">
