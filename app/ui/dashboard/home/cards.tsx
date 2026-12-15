@@ -11,7 +11,7 @@ import {
   getCantidadProspectosConvertidosPorCaptador,
 } from '@/app/lib/data';
 import { auth } from '@/app/lib/auth';
-import { esSuperAdmin } from '@/app/lib/roles';
+import { tieneAccesoTotal } from '@/app/lib/roles';
 
 const iconMap = {
   clientes: UserGroupIcon,
@@ -26,8 +26,8 @@ export async function CardWrapper() {
   const captadorId = session?.user?.captador_id;
   const rol = session?.user?.rol;
 
-  // 🛡️ Super usuario: totales de toda la empresa
-  if (esSuperAdmin(rol)) {
+  // 🛡️ Quien ve todo: totales de toda la empresa
+  if (tieneAccesoTotal(rol)) {
     const [cantidadClientes, cantidadPedidosMes, cantidadProspectos, cantidadProspectosConvertidos] =
       await Promise.all([
         getCantidadClientesPorVendedor(null),

@@ -7,27 +7,38 @@ export const ROL_ADMINISTRACION = 'administracion';
 export const ROL_VENDEDOR = 'vendedor';
 export const ROL_CAPTADOR = 'captador';
 export const ROL_DEPOSITO = 'deposito';
+export const ROL_SISTEMAS = 'sistemas';
 
 /** Super usuario hardcodeado (entra sin pasar por la tabla usuarios). */
 export function esSuperAdmin(rol?: string | null): boolean {
   return rol === ROL_ADMIN;
 }
 
+/**
+ * Ve y hace todo: el super usuario y el área de sistemas.
+ * Es un permiso, no una identidad: sistemas son usuarios reales de la tabla `usuarios`,
+ * con su propio id, su propio saldo de vacaciones y sus permisos de salida. Por eso
+ * `getUsuarioIdSesion` y las pantallas que dependen de quién sos siguen usando `esSuperAdmin`.
+ */
+export function tieneAccesoTotal(rol?: string | null): boolean {
+  return esSuperAdmin(rol) || rol === ROL_SISTEMAS;
+}
+
 /** Puede ver clientes, prospectos, mapa, chatbot y mensajes. */
 export function puedeVerComercial(rol?: string | null): boolean {
-  return rol === ROL_VENDEDOR || rol === ROL_CAPTADOR || esSuperAdmin(rol);
+  return rol === ROL_VENDEDOR || rol === ROL_CAPTADOR || tieneAccesoTotal(rol);
 }
 
 /** Puede entrar al panel de administración (vacaciones, etc). */
 export function puedeAdministrar(rol?: string | null): boolean {
-  return rol === ROL_ADMINISTRACION || esSuperAdmin(rol);
+  return rol === ROL_ADMINISTRACION || tieneAccesoTotal(rol);
 }
 
 /** Líder de ventas: aprueba las cuentas corrientes que piden los demás vendedores. */
 export const LIDER_VENTAS_USUARIO_ID = 2;
 
 export function esLiderVentas(userId?: string | number | null, rol?: string | null): boolean {
-  return Number(userId) === LIDER_VENTAS_USUARIO_ID || esSuperAdmin(rol);
+  return Number(userId) === LIDER_VENTAS_USUARIO_ID || tieneAccesoTotal(rol);
 }
 
 /** Fila de la tabla usuarios que representa al super usuario (saldo y aprobaciones). */
@@ -77,5 +88,5 @@ export function puedeVerPanelAdministracion(userId?: string | number | null, rol
 
 /** Ve la cartera completa, sin filtrar por vendedor ni captador. */
 export function veTodaLaCartera(rol?: string | null): boolean {
-  return esSuperAdmin(rol);
+  return tieneAccesoTotal(rol);
 }

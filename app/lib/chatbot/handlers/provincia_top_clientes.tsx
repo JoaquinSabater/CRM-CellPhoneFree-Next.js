@@ -1,11 +1,11 @@
 import { db } from "@/app/lib/mysql";
-import { esSuperAdmin } from "@/app/lib/roles";
+import { tieneAccesoTotal } from "@/app/lib/roles";
 
 export async function handleProvinciaTopClientes(
   entities: { provincia: string },
   rol: string
 ): Promise<string> {
-  if (rol !== "captador" && !esSuperAdmin(rol)) {
+  if (rol !== "captador" && !tieneAccesoTotal(rol)) {
     return "⚠️ Esta consulta solo está disponible para vendedores captadores.";
   }
 

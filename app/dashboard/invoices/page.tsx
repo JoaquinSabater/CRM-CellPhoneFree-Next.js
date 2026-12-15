@@ -6,7 +6,7 @@ import {CrearProspecto, CrearCliente} from '@/app/ui/invoices/buttons';
 import { auth } from '@/app/lib/auth';
 import { fetchFiltrosFijos } from '@/app/lib/data';
 import FiltrosDrawer from '@/app/ui/invoices/FiltrosPorCategoriaListbox';
-import { esSuperAdmin } from '@/app/lib/roles';
+import { tieneAccesoTotal } from '@/app/lib/roles';
 
 
 
@@ -33,8 +33,8 @@ export default async function Page(props: { searchParams: Promise<{ query?: stri
       <div className="mt-4 flex items-center justify-between gap-2 md:mt-8 mb-4">
         <Search placeholder="Buscar Clientes..." />
         <div className="flex gap-2">
-          {(rol === 'captador' || esSuperAdmin(rol)) && <CrearProspecto />}
-          {(rol === 'vendedor' || esSuperAdmin(rol)) && <CrearCliente />}
+          {(rol === 'captador' || tieneAccesoTotal(rol)) && <CrearProspecto />}
+          {(rol === 'vendedor' || tieneAccesoTotal(rol)) && <CrearCliente />}
         </div>
       </div>
       <div className="flex flex-row items-start justify-between mb-6 gap-4">

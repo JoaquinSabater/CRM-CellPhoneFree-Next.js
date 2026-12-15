@@ -51,6 +51,12 @@ export async function GET(request: NextRequest) {
          FROM usuario_vacaciones_saldo s3
          WHERE s3.usuario_id = u.id AND s3.anio IN (?, ?)
        )
+       -- Quien nunca tuvo saldo recién entró: hay que poder crearle el primero desde acá.
+       OR NOT EXISTS (
+         SELECT 1
+         FROM usuario_vacaciones_saldo s4
+         WHERE s4.usuario_id = u.id
+       )
        ORDER BY u.username`,
       [anio, anio, anio - 1],
     );
